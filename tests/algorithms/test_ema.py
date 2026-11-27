@@ -120,3 +120,15 @@ def test_ema_algorithm(params, model_cls, minimal_state, empty_logger):
     # Check if the training model is swapped back in for training
     algorithm.apply(Event.EVAL_END, state, empty_logger)
     validate_model(state.model, training_updated_model)
+
+
+def test_ema_load_state_dict_uninitialized_raises():
+    algorithm = EMA(half_life='10ba')
+    assert algorithm.ema_model is None
+    old_state = {'training_model': {}, 'ema_weights_active': False, 'ema_model': {}}
+    with pytest.raises(ValueError, match='ema_model must be initialized before loading state dicts'):
+        algorithm.ensure_compatible_state_dict(old_state)
+
+    with pytest.raises(ValueError, match='ema_model must be initialized before loading state dicts'):
+        algorithm.load_state_dict(old_state)
+
